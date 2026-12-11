@@ -14,6 +14,7 @@ from src.styles import (
     render_metric_strip,
     render_page_header,
     render_section_header,
+    stretch_kwargs,
 )
 from src.supervised import (
     CLASSIFICATION_ALGORITHMS,
@@ -283,24 +284,24 @@ def render_supervised_page() -> None:
         col_v1, col_v2 = st.columns(2, gap="large")
         with col_v1:
             fig_cm = plot_confusion_matrix(res["confusion_matrix"], res["labels"])
-            st.plotly_chart(fig_cm, width="stretch", theme=None)
+            st.plotly_chart(fig_cm, theme=None, **stretch_kwargs(st.plotly_chart))
         with col_v2:
             if res["roc_data"] is not None:
                 fig_roc = plot_roc_curve(res["roc_data"])
-                st.plotly_chart(fig_roc, width="stretch", theme=None)
+                st.plotly_chart(fig_roc, theme=None, **stretch_kwargs(st.plotly_chart))
             elif res["feature_importance"] is not None:
                 fig_fi = plot_feature_importance(res["feature_importance"])
-                st.plotly_chart(fig_fi, width="stretch", theme=None)
+                st.plotly_chart(fig_fi, theme=None, **stretch_kwargs(st.plotly_chart))
             else:
                 st.markdown("##### Laporan Klasifikasi per Kelas")
-                st.dataframe(res["classification_report"].round(4), width="stretch", hide_index=True)
+                st.dataframe(res["classification_report"].round(4), hide_index=True, **stretch_kwargs(st.dataframe))
 
         if res["roc_data"] is not None and res["feature_importance"] is not None:
             fig_fi = plot_feature_importance(res["feature_importance"])
-            st.plotly_chart(fig_fi, width="stretch", theme=None)
+            st.plotly_chart(fig_fi, theme=None, **stretch_kwargs(st.plotly_chart))
 
         with st.expander("Laporan Klasifikasi Detail per Kelas", expanded=False):
-            st.dataframe(res["classification_report"].round(4), width="stretch", hide_index=True)
+            st.dataframe(res["classification_report"].round(4), hide_index=True, **stretch_kwargs(st.dataframe))
 
     else:
         render_metric_strip(
@@ -316,17 +317,17 @@ def render_supervised_page() -> None:
         col_r1, col_r2 = st.columns(2, gap="large")
         with col_r1:
             fig_avp = plot_actual_vs_predicted(res["y_test"], res["y_pred"])
-            st.plotly_chart(fig_avp, width="stretch", theme=None)
+            st.plotly_chart(fig_avp, theme=None, **stretch_kwargs(st.plotly_chart))
         with col_r2:
             fig_res = plot_residuals(res["y_pred"], res["residuals"])
-            st.plotly_chart(fig_res, width="stretch", theme=None)
+            st.plotly_chart(fig_res, theme=None, **stretch_kwargs(st.plotly_chart))
 
         if res["feature_importance"] is not None:
             fig_fi = plot_feature_importance(res["feature_importance"])
-            st.plotly_chart(fig_fi, width="stretch", theme=None)
+            st.plotly_chart(fig_fi, theme=None, **stretch_kwargs(st.plotly_chart))
 
     st.markdown("##### Pratinjau Hasil Prediksi pada Data Uji")
-    st.dataframe(res["predictions_df"].head(30), width="stretch", hide_index=True)
+    st.dataframe(res["predictions_df"].head(30), hide_index=True, **stretch_kwargs(st.dataframe))
 
     st.button(
         "Buka Modul Hasil untuk Unduh CSV",

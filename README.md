@@ -4,7 +4,7 @@ Aplikasi web interaktif untuk analisis **Supervised Learning** (Klasifikasi dan 
 
 ## Tautan Pengumpulan
 
-- **URL Aplikasi Ter-deploy**: `[Isi URL Aplikasi setelah deploy di Streamlit Community Cloud]`
+- **URL Aplikasi Ter-deploy**: https://maksumsindet.github.io/proyek-statmul/
 - **URL Repository GitHub**: https://github.com/maksumsindet/proyek-statmul
 
 ## Anggota Kelompok (Tim E)
@@ -81,9 +81,14 @@ streamlit run app.py
 
 Aplikasi akan terbuka pada peramban di `http://localhost:8501`.
 
-## Deployment ke Streamlit Community Cloud
+## Deployment ke GitHub Pages
 
-1. Unggah seluruh isi folder proyek ke repository GitHub publik.
-2. Masuk ke [Streamlit Community Cloud](https://share.streamlit.io/) menggunakan akun GitHub.
-3. Klik **New app**, pilih repository, branch utama (`main`), dan isi **Main file path** dengan `app.py`.
-4. Klik **Deploy** dan tunggu proses instalasi dependensi dari `requirements.txt` selesai.
+Aplikasi ini dilengkapi `index.html` berbasis `@stlite/browser` (Pyodide/WebAssembly) dan `.nojekyll` sehingga dapat dijalankan langsung di peramban melalui **GitHub Pages** tanpa server terpisah:
+
+1. Buka tab **Settings** pada repository GitHub `maksumsindet/proyek-statmul`.
+2. Pilih menu **Pages** di panel kiri.
+3. Pada bagian **Build and deployment**, ubah **Source** menjadi **Deploy from a branch**.
+4. Pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
+5. Setelah proses selesai, aplikasi dapat diakses pada `https://maksumsindet.github.io/proyek-statmul/` (pemuatan awal mengunduh runtime Pyodide dan pustaka ML ke cache peramban).
+
+Sebagai alternatif, aplikasi juga siap di-deploy ke [Streamlit Community Cloud](https://share.streamlit.io/) dengan memilih branch `main` dan file utama `app.py`.

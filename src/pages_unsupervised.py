@@ -16,6 +16,7 @@ from src.styles import (
     render_metric_strip,
     render_page_header,
     render_section_header,
+    stretch_kwargs,
 )
 from src.unsupervised import (
     CLUSTERING_ALGORITHMS,
@@ -292,25 +293,25 @@ def render_unsupervised_page() -> None:
         fig_scatter = plot_cluster_scatter_2d(
             res["coords_2d"], res["labels"], res["axis_labels"], res["centers_2d"]
         )
-        st.plotly_chart(fig_scatter, width="stretch", theme=None)
+        st.plotly_chart(fig_scatter, theme=None, **stretch_kwargs(st.plotly_chart))
     with c2:
         fig_sizes = plot_cluster_sizes(res["labels"])
-        st.plotly_chart(fig_sizes, width="stretch", theme=None)
+        st.plotly_chart(fig_sizes, theme=None, **stretch_kwargs(st.plotly_chart))
 
     c3, c4 = st.columns([1.15, 1.0], gap="large")
     with c3:
         fig_heat = plot_cluster_profile_heatmap(res["profile_df"], res["feature_cols"])
-        st.plotly_chart(fig_heat, width="stretch", theme=None)
+        st.plotly_chart(fig_heat, theme=None, **stretch_kwargs(st.plotly_chart))
     with c4:
         fig_diag = plot_algorithm_diagnostic(res["diagnostic_data"])
         if fig_diag is not None:
-            st.plotly_chart(fig_diag, width="stretch", theme=None)
+            st.plotly_chart(fig_diag, theme=None, **stretch_kwargs(st.plotly_chart))
 
     st.markdown("##### Profil Rata-Rata Fitur per Cluster")
-    st.dataframe(res["profile_df"], width="stretch", hide_index=True)
+    st.dataframe(res["profile_df"], hide_index=True, **stretch_kwargs(st.dataframe))
 
     st.markdown("##### Pratinjau Keanggotaan Cluster per Observasi")
-    st.dataframe(res["result_df"].head(30), width="stretch", hide_index=True)
+    st.dataframe(res["result_df"].head(30), hide_index=True, **stretch_kwargs(st.dataframe))
 
     st.button(
         "Buka Modul Hasil untuk Unduh CSV",

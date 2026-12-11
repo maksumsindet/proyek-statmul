@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src.styles import navigate_to, render_page_header, render_section_header
+from src.styles import navigate_to, render_page_header, render_section_header, stretch_kwargs
 
 TEAM_MEMBERS = [
     (
@@ -72,7 +72,7 @@ def render_home_page() -> None:
                 "02 Unggah Dataset CSV",
                 key="home_go_upload",
                 type="primary",
-                width="stretch",
+                **stretch_kwargs(st.button),
                 on_click=navigate_to,
                 args=("02 Unggah Data",),
             )
@@ -80,7 +80,7 @@ def render_home_page() -> None:
                 "04 Analisis Unsupervised Learning",
                 key="home_go_unsup",
                 type="secondary",
-                width="stretch",
+                **stretch_kwargs(st.button),
                 on_click=navigate_to,
                 args=("04 Unsupervised Learning",),
             )
@@ -89,7 +89,7 @@ def render_home_page() -> None:
                 "03 Analisis Supervised Learning",
                 key="home_go_sup",
                 type="secondary",
-                width="stretch",
+                **stretch_kwargs(st.button),
                 on_click=navigate_to,
                 args=("03 Supervised Learning",),
             )
@@ -97,7 +97,7 @@ def render_home_page() -> None:
                 "05 Ringkasan Hasil dan Unduh CSV",
                 key="home_go_res",
                 type="secondary",
-                width="stretch",
+                **stretch_kwargs(st.button),
                 on_click=navigate_to,
                 args=("05 Hasil dan Unduh",),
             )

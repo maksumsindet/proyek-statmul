@@ -20,6 +20,7 @@ from src.styles import (
     render_metric_strip,
     render_page_header,
     render_section_header,
+    stretch_kwargs,
 )
 
 
@@ -88,7 +89,7 @@ def render_upload_page() -> None:
             "Muat Dataset Contoh",
             key="load_sample_btn",
             type="secondary",
-            width="stretch",
+            **stretch_kwargs(st.button),
         ):
             with st.spinner("Memuat dataset contoh..."):
                 df_sample, err, meta = load_sample_dataset(sample_key)
@@ -148,11 +149,11 @@ def render_upload_page() -> None:
             value=min(20, len(df)),
             key="preview_rows_slider",
         )
-        st.dataframe(df.head(n_preview), width="stretch")
+        st.dataframe(df.head(n_preview), **stretch_kwargs(st.dataframe))
 
     with tab_vars:
         summary_df = build_column_summary(df)
-        st.dataframe(summary_df, width="stretch", hide_index=True)
+        st.dataframe(summary_df, hide_index=True, **stretch_kwargs(st.dataframe))
 
         missing_df = summary_df[summary_df["Missing Value"] > 0]
         if not missing_df.empty:
@@ -172,7 +173,7 @@ def render_upload_page() -> None:
                 y_title="Jumlah Missing Value",
                 height=340,
             )
-            st.plotly_chart(fig_miss, width="stretch", theme=None)
+            st.plotly_chart(fig_miss, theme=None, **stretch_kwargs(st.plotly_chart))
         else:
             st.info("Tidak ditemukan missing value pada dataset ini.")
 
@@ -181,7 +182,7 @@ def render_upload_page() -> None:
         cat_cols = meta.get("categorical_cols", [])
         if num_cols:
             st.markdown("##### Statistik Deskriptif Variabel Numerik")
-            st.dataframe(df[num_cols].describe().T.round(4), width="stretch")
+            st.dataframe(df[num_cols].describe().T.round(4), **stretch_kwargs(st.dataframe))
         if cat_cols:
             st.markdown("##### Ringkasan Variabel Kategorik")
             cat_rows = []
@@ -197,7 +198,7 @@ def render_upload_page() -> None:
                         "Frekuensi Modus": freq,
                     }
                 )
-            st.dataframe(pd.DataFrame(cat_rows), width="stretch", hide_index=True)
+            st.dataframe(pd.DataFrame(cat_rows), hide_index=True, **stretch_kwargs(st.dataframe))
 
     render_section_header("Langkah Berikutnya")
     act1, act2 = st.columns(2)
@@ -206,7 +207,7 @@ def render_upload_page() -> None:
             "Lanjut ke Supervised Learning",
             key="upload_go_sup",
             type="primary",
-            width="stretch",
+            **stretch_kwargs(st.button),
             on_click=navigate_to,
             args=("03 Supervised Learning",),
         )
@@ -215,7 +216,7 @@ def render_upload_page() -> None:
             "Lanjut ke Unsupervised Learning",
             key="upload_go_unsup",
             type="secondary",
-            width="stretch",
+            **stretch_kwargs(st.button),
             on_click=navigate_to,
             args=("04 Unsupervised Learning",),
         )

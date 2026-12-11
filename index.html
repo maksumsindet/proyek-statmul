@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>StatML Studio | Pembelajaran Mesin Statistika UNY</title>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css"
+  />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F7F5F0;
+      color: #1A1D21;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .stlite-boot {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    .stlite-boot-card {
+      max-width: 520px;
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #C9CFD8;
+      border-top: 3px solid #124559;
+      border-radius: 6px;
+      padding: 1.5rem 1.75rem;
+    }
+    .stlite-boot-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #124559;
+      margin: 0 0 0.5rem 0;
+    }
+    .stlite-boot-text {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #4A515B;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="stlite-boot">
+      <div class="stlite-boot-card">
+        <h1 class="stlite-boot-title">Memuat StatML Studio</h1>
+        <p class="stlite-boot-text">
+          Menyiapkan lingkungan Python (Pyodide) beserta pustaka scikit-learn, pandas,
+          numpy, scipy, plotly, dan networkx di peramban. Pemuatan pertama memerlukan
+          sekitar 20 hingga 45 detik dan akan tersimpan di cache peramban setelahnya.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+
+    mount(
+      {
+        requirements: [
+          "pandas",
+          "numpy",
+          "scikit-learn",
+          "scipy",
+          "plotly",
+          "networkx"
+        ],
+        entrypoint: "app.py",
+        files: {
+          "app.py": { url: "./app.py" },
+          ".streamlit/config.toml": { url: "./.streamlit/config.toml" },
+          "src/__init__.py": { url: "./src/__init__.py" },
+          "src/styles.py": { url: "./src/styles.py" },
+          "src/data_utils.py": { url: "./src/data_utils.py" },
+          "src/fcm.py": { url: "./src/fcm.py" },
+          "src/supervised.py": { url: "./src/supervised.py" },
+          "src/unsupervised.py": { url: "./src/unsupervised.py" },
+          "src/pages_home.py": { url: "./src/pages_home.py" },
+          "src/pages_upload.py": { url: "./src/pages_upload.py" },
+          "src/pages_supervised.py": { url: "./src/pages_supervised.py" },
+          "src/pages_unsupervised.py": { url: "./src/pages_unsupervised.py" },
+          "src/pages_results.py": { url: "./src/pages_results.py" },
+          "data/iris_klasifikasi_clustering.csv": { url: "./data/iris_klasifikasi_clustering.csv" },
+          "data/kelulusan_mahasiswa_klasifikasi.csv": { url: "./data/kelulusan_mahasiswa_klasifikasi.csv" },
+          "data/diabetes_regresi.csv": { url: "./data/diabetes_regresi.csv" }
+        }
+      },
+      document.getElementById("root")
+    );
+  </script>
+</body>
+</html>

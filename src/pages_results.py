@@ -11,6 +11,7 @@ from src.styles import (
     render_metric_strip,
     render_page_header,
     render_section_header,
+    stretch_kwargs,
 )
 from src.supervised import plot_actual_vs_predicted, plot_confusion_matrix
 from src.unsupervised import plot_cluster_scatter_2d
@@ -107,11 +108,11 @@ def render_results_page() -> None:
                 )
                 fig_main = plot_actual_vs_predicted(sup_res["y_test"], sup_res["y_pred"])
 
-            st.plotly_chart(fig_main, width="stretch", theme=None)
+            st.plotly_chart(fig_main, theme=None, **stretch_kwargs(st.plotly_chart))
 
             pred_df: pd.DataFrame = sup_res["predictions_df"]
             st.markdown("##### Tabel Hasil Prediksi Data Uji")
-            st.dataframe(pred_df.head(50), width="stretch", hide_index=True)
+            st.dataframe(pred_df.head(50), hide_index=True, **stretch_kwargs(st.dataframe))
 
             csv_bytes = pred_df.to_csv(index=False).encode("utf-8")
             st.download_button(
@@ -154,14 +155,14 @@ def render_results_page() -> None:
                 uns_res["axis_labels"],
                 uns_res["centers_2d"],
             )
-            st.plotly_chart(fig_sc, width="stretch", theme=None)
+            st.plotly_chart(fig_sc, theme=None, **stretch_kwargs(st.plotly_chart))
 
             st.markdown("##### Ringkasan Profil Tiap Cluster")
-            st.dataframe(uns_res["profile_df"], width="stretch", hide_index=True)
+            st.dataframe(uns_res["profile_df"], hide_index=True, **stretch_kwargs(st.dataframe))
 
             res_df: pd.DataFrame = uns_res["result_df"]
             st.markdown("##### Tabel Keanggotaan Cluster")
-            st.dataframe(res_df.head(50), width="stretch", hide_index=True)
+            st.dataframe(res_df.head(50), hide_index=True, **stretch_kwargs(st.dataframe))
 
             csv_uns = res_df.to_csv(index=False).encode("utf-8")
             st.download_button(
@@ -178,7 +179,7 @@ def render_results_page() -> None:
             st.info("Belum ada riwayat eksperimen yang tercatat.")
         else:
             hist_df = pd.DataFrame(history)
-            st.dataframe(hist_df, width="stretch", hide_index=True)
+            st.dataframe(hist_df, hide_index=True, **stretch_kwargs(st.dataframe))
             c_h1, c_h2 = st.columns([1.0, 1.0])
             with c_h1:
                 st.download_button(

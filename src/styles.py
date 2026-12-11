@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import html
-from typing import Iterable
+import inspect
+from typing import Any, Callable, Iterable
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -491,6 +492,16 @@ def render_empty_state(
         on_click=navigate_to,
         args=(target_page,),
     )
+
+
+def stretch_kwargs(widget_fn: Callable[..., Any]) -> dict[str, Any]:
+    """Return width='stretch' on Streamlit >= 1.48 or use_container_width=True on older builds."""
+    params = inspect.signature(widget_fn).parameters
+    if "width" in params:
+        return {"width": "stretch"}
+    if "use_container_width" in params:
+        return {"use_container_width": True}
+    return {}
 
 
 def apply_chart_theme(
