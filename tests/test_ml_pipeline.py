@@ -1,0 +1,217 @@
+"""Automated unit and integration tests for StatML Studio data and ML pipelines."""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+from src.data_utils import (
+    MAX_FILE_BYTES,
+    SAMPLE_DATASETS,
+    build_column_summary,
+    infer_supervised_task,
+    load_csv_bytes,
+    load_sample_dataset,
+)
+from src.supervised import (
+    CLASSIFICATION_ALGORITHMS,
+    REGRESSION_ALGORITHMS,
+    plot_actual_vs_predicted,
+    plot_confusion_matrix,
+    plot_feature_importance,
+    plot_residuals,
+    plot_roc_curve,
+    run_supervised_analysis,
+)
+from src.unsupervised import (
+    CLUSTERING_ALGORITHMS,
+    plot_algorithm_diagnostic,
+    plot_cluster_profile_heatmap,
+    plot_cluster_scatter_2d,
+    plot_cluster_sizes,
+    run_unsupervised_analysis,
+)
+
+
+class TestDataUtils(unittest.TestCase):
+    def test_sample_datasets_load(self) -> None:
+        for key in SAMPLE_DATASETS:
+            df, err, meta = load_sample_dataset(key)
+            self.assertIsNone(err, f"Error loading {key}: {err}")
+            self.assertIsNotNone(df)
+            self.assertGreater(meta["rows"], 0)
+            self.assertGreaterEqual(meta["cols"], 2)
+            summary = build_column_summary(df)
+            self.assertEqual(len(summary), df.shape[1])
+
+    def test_semicolon_delimiter_autodetect(self) -> None:
+        raw = b"a;b;target\n1.0;2.0;0\n2.0;3.0;1\n3.0;4.0;0\n"
+        df, err, meta = load_csv_bytes(raw, "semi.csv", "Otomatis")
+        self.assertIsNone(err)
+        self.assertEqual(df.shape, (3, 3))
+        self.assertEqual(meta["delimiter"], ";")
+
+    def test_constraints_rejected(self) -> None:
+        oversize = b"a,b\n" + b"1,2\n" * (MAX_FILE_BYTES // 4 + 100)
+        df, err, _ = load_csv_bytes(oversize, "big.csv")
+        self.assertIsNone(df)
+        self.assertIn("5,00 MB", err)
+
+        too_many_rows = ("a,b\n" + "1,2\n" * 5001).encode("utf-8")
+        df2, err2, _ = load_csv_bytes(too_many_rows, "rows.csv")
+        self.assertIsNone(df2)
+        self.assertIn("5,000", err2)
+
+        cols_header = ",".join(f"c{i}" for i in range(31))
+        cols_row = ",".join("1" for _ in range(31))
+        too_many_cols = f"{cols_header}\n{cols_row}\n".encode("utf-8")
+        df3, err3, _ = load_csv_bytes(too_many_cols, "cols.csv")
+        self.assertIsNone(df3)
+        self.assertIn("30", err3)
+
+
+class TestSupervisedPipeline(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.iris_df, _, _ = load_sample_dataset(list(SAMPLE_DATASETS.keys())[0])
+        cls.bin_df, _, _ = load_sample_dataset(list(SAMPLE_DATASETS.keys())[1])
+        cls.diab_df, _, _ = load_sample_dataset(list(SAMPLE_DATASETS.keys())[2])
+
+    def test_all_classification_algorithms_multiclass_and_missing(self) -> None:
+        df_na = self.iris_df.copy()
+        df_na.loc[0, "Sepal.Length"] = np.nan
+        df_na.loc[5, "Petal.Width"] = np.nan
+        features = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
+
+        task, _ = infer_supervised_task(df_na["Species"])
+        self.assertEqual(task, "Klasifikasi")
+
+        for algo in CLASSIFICATION_ALGORITHMS:
+            res = run_supervised_analysis(
+                df=df_na,
+                target_col="Species",
+                feature_cols=features,
+                task="Klasifikasi",
+                algo_name=algo,
+                params={},
+                test_size=0.2,
+                random_state=42,
+                impute_strategy="median",
+                scale_numeric=True,
+            )
+            self.assertGreaterEqual(res["metrics"]["Accuracy"], 0.5, f"{algo} accuracy unexpectedly low")
+            fig_cm = plot_confusion_matrix(res["confusion_matrix"], res["labels"])
+            self.assertIsInstance(fig_cm, go.Figure)
+            self.assertGreater(len(res["predictions_df"].to_csv(index=False)), 20)
+
+    def test_binary_roc_curve(self) -> None:
+        features = ["jam_belajar", "kehadiran", "nilai_tugas", "jam_tidur"]
+        res = run_supervised_analysis(
+            df=self.bin_df,
+            target_col="lulus",
+            feature_cols=features,
+            task="Klasifikasi",
+            algo_name="Random Forest Classifier",
+            params={"n_estimators": 30},
+            test_size=0.25,
+            random_state=42,
+        )
+        self.assertIsNotNone(res["roc_data"])
+        fig_roc = plot_roc_curve(res["roc_data"])
+        self.assertIsInstance(fig_roc, go.Figure)
+        if res["feature_importance"] is not None:
+            self.assertIsInstance(plot_feature_importance(res["feature_importance"]), go.Figure)
+
+    def test_all_regression_algorithms_with_missing(self) -> None:
+        df_na = self.diab_df.copy()
+        df_na.loc[0, "bmi"] = np.nan
+        df_na.loc[10, "bp"] = np.nan
+        features = [c for c in df_na.columns if c != "progression"]
+
+        task, _ = infer_supervised_task(df_na["progression"])
+        self.assertEqual(task, "Regresi")
+
+        for algo in REGRESSION_ALGORITHMS:
+            params = {"basis": "B-Spline", "degree": 2, "n_knots": 4} if "Nonlinear" in algo else {}
+            res = run_supervised_analysis(
+                df=df_na,
+                target_col="progression",
+                feature_cols=features,
+                task="Regresi",
+                algo_name=algo,
+                params=params,
+                test_size=0.2,
+                random_state=42,
+                impute_strategy="median",
+                scale_numeric=True,
+            )
+            self.assertIn("RMSE", res["metrics"])
+            self.assertGreater(res["metrics"]["RMSE"], 0.0)
+            self.assertIsInstance(plot_actual_vs_predicted(res["y_test"], res["y_pred"]), go.Figure)
+            self.assertIsInstance(plot_residuals(res["y_pred"], res["residuals"]), go.Figure)
+
+
+class TestUnsupervisedPipeline(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.iris_df, _, _ = load_sample_dataset(list(SAMPLE_DATASETS.keys())[0])
+
+    def test_all_clustering_algorithms(self) -> None:
+        df_na = self.iris_df.copy()
+        df_na.loc[1, "Sepal.Width"] = np.nan
+        features = ["Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"]
+
+        for algo in CLUSTERING_ALGORITHMS:
+            params = {"n_clusters": 3}
+            if "DBSCAN" in algo:
+                params = {"eps": 0.75, "min_samples": 5}
+            elif "Louvain" in algo:
+                params = {"n_neighbors": 10, "resolution": 1.0, "weight_mode": "RBF"}
+            elif "Mean-Shift" in algo:
+                params = {"auto_bandwidth": True, "quantile": 0.25}
+
+            res = run_unsupervised_analysis(
+                df=df_na,
+                feature_cols=features,
+                algo_name=algo,
+                params=params,
+                impute_strategy="median",
+                scaling_method="StandardScaler",
+                random_state=42,
+            )
+            self.assertEqual(res["n_samples"], 150)
+            self.assertGreaterEqual(res["n_clusters_found"], 1)
+            self.assertIn("Cluster", res["result_df"].columns)
+            if "FCM" in algo:
+                self.assertIn("Partition Coefficient (PC)", res["algo_metrics"])
+                self.assertIn("Derajat_Cluster_0", res["result_df"].columns)
+            if "Louvain" in algo:
+                self.assertIn("Modularity (Q)", res["algo_metrics"])
+
+            self.assertIsInstance(
+                plot_cluster_scatter_2d(
+                    res["coords_2d"], res["labels"], res["axis_labels"], res["centers_2d"]
+                ),
+                go.Figure,
+            )
+            self.assertIsInstance(plot_cluster_sizes(res["labels"]), go.Figure)
+            self.assertIsInstance(
+                plot_cluster_profile_heatmap(res["profile_df"], features), go.Figure
+            )
+            diag_fig = plot_algorithm_diagnostic(res["diagnostic_data"])
+            if diag_fig is not None:
+                self.assertIsInstance(diag_fig, go.Figure)
+            self.assertGreater(len(res["result_df"].to_csv(index=False)), 50)
+
+
+if __name__ == "__main__":
+    unittest.main()
