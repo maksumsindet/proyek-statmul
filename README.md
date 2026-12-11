@@ -70,25 +70,14 @@ Tiga berkas CSV tersedia pada folder `data/`:
 - Jumlah variabel maksimal: 30 kolom
 - Komputasi dijalankan sepenuhnya di CPU tanpa database, autentikasi, atau backend API terpisah
 
-## Menjalankan Secara Lokal
+## Petunjuk Penggunaan Aplikasi
 
-Pastikan Python 3.11 atau lebih baru telah terpasang, lalu jalankan perintah berikut di terminal:
+1. Buka aplikasi melalui tautan ter-deploy pada web browser (`https://maksumsindet.github.io/proyek-statmul/`).
+2. Pada halaman **01 Beranda**, periksa ringkasan modul dan gunakan menu navigasi di sidebar kiri atau tombol navigasi cepat untuk berpindah halaman.
+3. Buka modul **02 Unggah Data** untuk mengunggah berkas CSV milik Anda (maksimal 5 MB, 5.000 baris, dan 30 variabel) atau klik **Muat Dataset Contoh** untuk menguji dataset bawaan. Periksa pratinjau data, ringkasan *missing values*, dan statistik deskriptif.
+4. Pilih modul analisis yang diinginkan:
+   - **03 Supervised Learning**: pilih variabel target dan fitur, tentukan jenis tugas (Klasifikasi atau Regresi), pilih algoritma dari dropdown, atur parameter dasar dan proporsi data training/testing, lalu klik **Jalankan Analisis Supervised**.
+   - **04 Unsupervised Learning**: pilih fitur numerik, pilih algoritma clustering (Baseline atau Advanced Clustering), atur parameter dasar dan metode scaling, lalu klik **Jalankan Analisis Clustering**.
+5. Buka modul **05 Hasil dan Unduh** untuk meninjau ringkasan evaluasi, tabel perbandingan model dalam satu sesi, serta mengunduh hasil prediksi maupun keanggotaan cluster dalam format CSV.
 
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-Aplikasi akan terbuka pada peramban di `http://localhost:8501`.
-
-## Deployment ke GitHub Pages
-
-Aplikasi ini dilengkapi `index.html` berbasis `@stlite/browser` (Pyodide/WebAssembly) dan `.nojekyll` sehingga dapat dijalankan langsung di peramban melalui **GitHub Pages** tanpa server terpisah:
-
-1. Buka tab **Settings** pada repository GitHub `maksumsindet/proyek-statmul`.
-2. Pilih menu **Pages** di panel kiri.
-3. Pada bagian **Build and deployment**, ubah **Source** menjadi **Deploy from a branch**.
-4. Pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
-5. Setelah proses selesai, aplikasi dapat diakses pada `https://maksumsindet.github.io/proyek-statmul/` (pemuatan awal mengunduh runtime Pyodide dan pustaka ML ke cache peramban).
-
-Sebagai alternatif, aplikasi juga siap di-deploy ke [Streamlit Community Cloud](https://share.streamlit.io/) dengan memilih branch `main` dan file utama `app.py`.
+Untuk menjalankan secara lokal dari source code: `pip install -r requirements.txt` lalu `streamlit run app.py`.
